@@ -64,7 +64,21 @@
         <div id="vault-save-note" class="savenote"></div>
       </div>
     </div>
-    <script src="Build/Web.loader.js"></script>
+    <script>
+      // A phone can keep an older copy of this page whose game files are no longer on the server.
+      // Then the page fetches itself afresh, once, instead of failing.
+      var vaultGoingFresh = false;
+      function vaultFresh() {
+        try {
+          if (sessionStorage.getItem("vault-fresh")) return false;
+          sessionStorage.setItem("vault-fresh", "1");
+        } catch (e) { return false; }
+        vaultGoingFresh = true;
+        location.replace(location.pathname + "?fresh=" + Date.now());
+        return true;
+      }
+    </script>
+    <script src="Build/6238821204346693d3d24d41a644d92d.loader.js" onerror="vaultFresh()"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
       var load = document.querySelector("#vault-load");
@@ -126,11 +140,16 @@
       });
       document.querySelector("#vault-close").addEventListener("click", function () { closeSaveBox(""); });
 
+      // No loader: the fresh fetch above is under way, or has been tried already.
+      if (typeof createUnityInstance != "function") {
+        window.createUnityInstance = function () { return Promise.reject("the page is out of date. Reload it."); };
+      }
+
       createUnityInstance(canvas, {
         arguments: [],
-        dataUrl: "Build/Web.data.unityweb",
-        frameworkUrl: "Build/Web.framework.js.unityweb",
-        codeUrl: "Build/Web.wasm.unityweb",
+        dataUrl: "Build/14e36cee3da62560707ff36348980402.data.unityweb",
+        frameworkUrl: "Build/d804f56bcbc797f5709017968699ddfa.framework.js.unityweb",
+        codeUrl: "Build/234233553af5be24a1cfef92f9e15539.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "VaultGame",
         productName: "Vault",
@@ -138,12 +157,16 @@
         // A phone screen has up to three device pixels a point: two is sharp enough and far lighter to draw.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         showBanner: function (msg, type) { if (type == "error") say(msg); },
+        // Each build's files have their own names, so the browser's own cache can never mix two builds.
+        cacheControl: function () { return "no-store"; },
       }, function (progress) {
         fill.style.width = Math.round(progress * 100) + "%";
       }).then(function (unityInstance) {
         window.vaultGame = unityInstance;
         load.style.display = "none";
+        try { sessionStorage.removeItem("vault-fresh"); } catch (e) { }
       }).catch(function (message) {
+        if (vaultGoingFresh || vaultFresh()) return;
         say("The game could not start: " + message);
       });
     </script>
