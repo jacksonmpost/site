@@ -11,7 +11,10 @@
     <meta name="theme-color" content="#0a0c10">
     <meta name="robots" content="noindex, nofollow">
     <title>Vault</title>
+    <link rel="icon" href="TemplateData/icon.png">
+    <link rel="apple-touch-icon" href="TemplateData/icon.png">
     <style>
+      @font-face { font-family: VaultPixel; src: url(TemplateData/VaultPixel-Bold.ttf); font-display: swap; }
       html, body { margin: 0; padding: 0; border: 0; width: 100%; height: 100%; overflow: hidden; position: fixed;
         background: #0a0c10; touch-action: none; overscroll-behavior: none;
         -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -19,35 +22,43 @@
         left: env(safe-area-inset-left, 0px); top: env(safe-area-inset-top, 0px);
         width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
         height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+      /* The loading page looks like the game: its lettering, its hunter, its bar. */
       div.load { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column;
-        align-items: center; justify-content: center; pointer-events: none;
-        color: #e0b656; font: 700 26px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.4em; }
-      div.bar { width: 60vw; max-width: 420px; height: 6px; margin-top: 20px; background: #1c212b; border-radius: 3px; overflow: hidden; }
-      div.fill { width: 0; height: 100%; background: #e0b656; }
-      div.note { margin-top: 16px; max-width: 80vw; color: #c8c2b0; font: 400 14px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-align: center; }
+        align-items: center; justify-content: center; pointer-events: none; }
+      svg.logo { display: block; width: 66vw; max-width: 444px; }
+      div.track { position: relative; width: 66vw; max-width: 444px; height: 16px; margin-top: 88px; box-sizing: border-box; padding: 3px; background: #303952;
+        clip-path: polygon(3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px), 0 3px, 3px 3px); }
+      div.well { width: 100%; height: 100%; background: #10131b; }
+      div.fill { width: 0; height: 100%; background: linear-gradient(#86ffa9 0 3px, #2fd66b 3px 7px, #15915a 7px); transition: width 0.25s linear; }
+      div.walk { position: relative; width: 66vw; max-width: 444px; height: 0; }
+      img.hunter { position: absolute; left: 0; bottom: 18px; width: 56px; height: 56px; margin-left: -28px; image-rendering: pixelated;
+        transition: left 0.25s linear; animation: step 0.5s steps(1) infinite; }
+      @keyframes step { 0% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+      div.note { margin-top: 22px; max-width: 80vw; color: #8d96ab; font: 400 16px VaultPixel, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; text-align: center; }
       div.savebox { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 9; box-sizing: border-box; padding: 12px;
         background: rgba(4, 6, 10, 0.88); align-items: center; justify-content: center; touch-action: auto; }
       div.savecard { width: 100%; max-width: 640px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 14px 18px;
-        border: 2px solid #2a3140; border-radius: 14px; background: #141923; color: #e8e2d0;
+        border: 2px solid #303952; background: #171b27; color: #e9edf5;
         font: 400 14px system-ui, -apple-system, "Segoe UI", sans-serif; touch-action: auto; }
-      div.savetitle { font-weight: 700; font-size: 17px; letter-spacing: 0.2em; color: #e0b656; }
-      div.savetext { margin: 6px 0 10px 0; color: #c8c2b0; }
+      div.savetitle { font: 400 22px VaultPixel, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.08em; color: #e9edf5; }
+      div.savetext { margin: 8px 0 12px 0; color: #aeb7ce; }
       textarea.savearea { display: block; width: 100%; height: 20vh; min-height: 64px; box-sizing: border-box; resize: none; padding: 8px;
-        border: 1px solid #2a3140; border-radius: 8px; background: #0a0c10; color: #c8d0e0;
+        border: 2px solid #303952; border-radius: 0; background: #0a0c10; color: #e9edf5;
         font: 12px ui-monospace, Menlo, Consolas, monospace; word-break: break-all;
         -webkit-user-select: text; user-select: text; touch-action: auto; }
       div.saverow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-      button.savebtn { flex: 1 1 auto; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px; background: #2a3140; color: #e8e2d0;
-        font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.06em; }
-      button.gold { background: #e0b656; color: #14100a; }
-      div.savenote { min-height: 18px; margin-top: 8px; color: #8fd6a0; font-size: 13px; }
+      button.savebtn { flex: 1 1 auto; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 0; background: #303952; color: #e9edf5;
+        box-shadow: inset 0 2px 0 #56628a, inset 0 -3px 0 #1b2233; font: 400 17px VaultPixel, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.06em; }
+      button.gold { background: #1f8f4d; box-shadow: inset 0 2px 0 #52e08a, inset 0 -3px 0 #0f5a35; }
+      div.savenote { min-height: 18px; margin-top: 8px; color: #2fd66b; font-size: 13px; }
     </style>
   </head>
   <body>
     <canvas id="unity-canvas" class="game" width=1280 height=720 tabindex="-1"></canvas>
     <div id="vault-load" class="load">
-      <div>VAULT</div>
-      <div class="bar"><div id="vault-fill" class="fill"></div></div>
+      <svg class="logo" viewBox="0 0 37 8" shape-rendering="crispEdges" role="img" aria-label="Vault"><path fill="#303952" transform="translate(0 1)" d="M0 0h2v1h-2zM4 0h2v1h-2zM0 1h2v1h-2zM4 1h2v1h-2zM0 2h2v1h-2zM4 2h2v1h-2zM0 3h2v1h-2zM4 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2zM1 5h4v1h-4zM2 6h2v1h-2zM9 0h4v1h-4zM8 1h2v1h-2zM12 1h2v1h-2zM8 2h2v1h-2zM12 2h2v1h-2zM8 3h6v1h-6zM8 4h2v1h-2zM12 4h2v1h-2zM8 5h2v1h-2zM12 5h2v1h-2zM8 6h2v1h-2zM12 6h2v1h-2zM16 0h2v1h-2zM20 0h2v1h-2zM16 1h2v1h-2zM20 1h2v1h-2zM16 2h2v1h-2zM20 2h2v1h-2zM16 3h2v1h-2zM20 3h2v1h-2zM16 4h2v1h-2zM20 4h2v1h-2zM16 5h2v1h-2zM20 5h2v1h-2zM17 6h4v1h-4zM24 0h2v1h-2zM24 1h2v1h-2zM24 2h2v1h-2zM24 3h2v1h-2zM24 4h2v1h-2zM24 5h2v1h-2zM24 6h5v1h-5zM31 0h6v1h-6zM33 1h2v1h-2zM33 2h2v1h-2zM33 3h2v1h-2zM33 4h2v1h-2zM33 5h2v1h-2zM33 6h2v1h-2z"/><path fill="#e9edf5" d="M0 0h2v1h-2zM4 0h2v1h-2zM0 1h2v1h-2zM4 1h2v1h-2zM0 2h2v1h-2zM4 2h2v1h-2zM0 3h2v1h-2zM4 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2zM1 5h4v1h-4zM2 6h2v1h-2zM9 0h4v1h-4zM8 1h2v1h-2zM12 1h2v1h-2zM8 2h2v1h-2zM12 2h2v1h-2zM8 3h6v1h-6zM8 4h2v1h-2zM12 4h2v1h-2zM8 5h2v1h-2zM12 5h2v1h-2zM8 6h2v1h-2zM12 6h2v1h-2zM16 0h2v1h-2zM20 0h2v1h-2zM16 1h2v1h-2zM20 1h2v1h-2zM16 2h2v1h-2zM20 2h2v1h-2zM16 3h2v1h-2zM20 3h2v1h-2zM16 4h2v1h-2zM20 4h2v1h-2zM16 5h2v1h-2zM20 5h2v1h-2zM17 6h4v1h-4zM24 0h2v1h-2zM24 1h2v1h-2zM24 2h2v1h-2zM24 3h2v1h-2zM24 4h2v1h-2zM24 5h2v1h-2zM24 6h5v1h-5zM31 0h6v1h-6zM33 1h2v1h-2zM33 2h2v1h-2zM33 3h2v1h-2zM33 4h2v1h-2zM33 5h2v1h-2zM33 6h2v1h-2z"/></svg>
+      <div class="track"><div class="well"><div id="vault-fill" class="fill"></div></div></div>
+      <div class="walk" style="order: 0"><img id="vault-hunter" class="hunter" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAABlklEQVR42sWWv0oDQRDGrxFJFUgXCw8bC7EPSl5ASCVYGFCsBbG3EOwi5BHEwi5vkAfIK6S31Eq50mblO/yOuWF27/ay6sHH7b/b387s7OxlWctna3fPWcpSP5z4zj2bSgqWoHx1bUqCk8B8IAvcGWrBth8vg+KYTlAN5KTZ9MQNBrkpjokGhqzzwST014BzV5TS5X8HNi4AA2QgSGiTSzUQZfcxc1FQKVgeC1tcDP1QmbLc68wb/m1gxXJc6u3TVeVqjIRQxcu4Vm+StXe07vagV4dJyGIyrN4xwjc+aK29bPz5gB+hLhM0XHl+cx/UTn5k3iTevdMr1ZkGkx4enwY1f1q69ftXqenVQzg65cqsc0ggLJGSQNQBgkajs3bHwXfo6TasHpZAmFguot/fj7uc2wIZ5gCynXuYLK3RpYDQQritMzAEw7VEIKOSZbl/nYEyswCGPmtyGTTRVur8SRBF12FyGRw6aqOt5CWqc6OORN2u+6Kgus7DTEmgr2+jvzceZgoRSi/4+pL8DFuH+k/+xjd5vgGOEpuHf3OsgwAAAABJRU5ErkJggg=="></div>
       <div id="vault-note" class="note"></div>
     </div>
     <div id="vault-save" class="savebox">
@@ -78,12 +89,13 @@
         return true;
       }
     </script>
-    <script src="Build/7dd2502ed47a9f82a7623675bc76a371.loader.js" onerror="vaultFresh()"></script>
+    <script src="Build/9cb238b845927772fec2c9e58965d219.loader.js" onerror="vaultFresh()"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
       var load = document.querySelector("#vault-load");
       var fill = document.querySelector("#vault-fill");
       var note = document.querySelector("#vault-note");
+      var hunter = document.querySelector("#vault-hunter");
 
       // No pinch or double-tap zoom and no page scrolling: every touch belongs to the game.
       ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) {
@@ -147,20 +159,20 @@
 
       createUnityInstance(canvas, {
         arguments: [],
-        dataUrl: "Build/ae4d8b6f147e713a04064243963eaafc.data.unityweb",
-        frameworkUrl: "Build/78031039b82fbf0016880a35de7c94e6.framework.js.unityweb",
-        codeUrl: "Build/a661a28c80db111838b17c2366c8d59b.wasm.unityweb",
+        dataUrl: "Build/f2137a62843494df7ab7754a8b8313f6.data.unityweb",
+        frameworkUrl: "Build/a2298c23874b5addea57048ead49e368.framework.js.unityweb",
+        codeUrl: "Build/3c33a12d5ee7469f76b53cac079e3ff2.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "VaultGame",
         productName: "Vault",
-        productVersion: "0.8.3",
+        productVersion: "0.9.0",
         // A phone screen has up to three device pixels a point: two is sharp enough and far lighter to draw.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         showBanner: function (msg, type) { if (type == "error") say(msg); },
         // Each build's files have their own names, so the browser's own cache can never mix two builds.
         cacheControl: function () { return "no-store"; },
       }, function (progress) {
-        fill.style.width = Math.round(progress * 100) + "%";
+        fill.style.width = hunter.style.left = Math.round(progress * 100) + "%";
       }).then(function (unityInstance) {
         window.vaultGame = unityInstance;
         load.style.display = "none";
