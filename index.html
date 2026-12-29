@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- "black": the page starts under the status bar and reaches the bottom of the screen. With "black-translucent" newer iPhones leave a dead strip as high as the status bar at the bottom. Read when the icon is made; older icons are handled by vaultFit below. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Vault">
     <meta name="theme-color" content="#0a0c10">
     <meta name="robots" content="noindex, nofollow">
@@ -18,10 +19,12 @@
       html, body { margin: 0; padding: 0; border: 0; width: 100%; height: 100%; overflow: hidden; position: fixed;
         background: #0a0c10; touch-action: none; overscroll-behavior: none;
         -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-      canvas.game { position: fixed; outline: none; touch-action: none; background: #0a0c10;
-        left: env(safe-area-inset-left, 0px); top: env(safe-area-inset-top, 0px);
-        width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-        height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+      /* The game covers the whole screen and is told what a notch and the home bar take (vaultFit). */
+      canvas.game { position: absolute; left: 0; top: 0; width: 100%; height: 100%; outline: none; touch-action: none; background: #0a0c10; }
+      /* The page is longer than the phone says its screen is: see vaultFit. */
+      html.strip, html.strip body { position: relative; }
+      div.edge { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
       /* The loading page looks like the game: its lettering, its hunter, its bar. */
       div.load { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column;
         align-items: center; justify-content: center; pointer-events: none; }
@@ -54,6 +57,7 @@
     </style>
   </head>
   <body>
+    <div id="vault-edge" class="edge"></div>
     <canvas id="unity-canvas" class="game" width=1280 height=720 tabindex="-1"></canvas>
     <div id="vault-load" class="load">
       <svg class="logo" viewBox="0 0 37 8" shape-rendering="crispEdges" role="img" aria-label="Vault"><path fill="#303952" transform="translate(0 1)" d="M0 0h2v1h-2zM4 0h2v1h-2zM0 1h2v1h-2zM4 1h2v1h-2zM0 2h2v1h-2zM4 2h2v1h-2zM0 3h2v1h-2zM4 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2zM1 5h4v1h-4zM2 6h2v1h-2zM9 0h4v1h-4zM8 1h2v1h-2zM12 1h2v1h-2zM8 2h2v1h-2zM12 2h2v1h-2zM8 3h6v1h-6zM8 4h2v1h-2zM12 4h2v1h-2zM8 5h2v1h-2zM12 5h2v1h-2zM8 6h2v1h-2zM12 6h2v1h-2zM16 0h2v1h-2zM20 0h2v1h-2zM16 1h2v1h-2zM20 1h2v1h-2zM16 2h2v1h-2zM20 2h2v1h-2zM16 3h2v1h-2zM20 3h2v1h-2zM16 4h2v1h-2zM20 4h2v1h-2zM16 5h2v1h-2zM20 5h2v1h-2zM17 6h4v1h-4zM24 0h2v1h-2zM24 1h2v1h-2zM24 2h2v1h-2zM24 3h2v1h-2zM24 4h2v1h-2zM24 5h2v1h-2zM24 6h5v1h-5zM31 0h6v1h-6zM33 1h2v1h-2zM33 2h2v1h-2zM33 3h2v1h-2zM33 4h2v1h-2zM33 5h2v1h-2zM33 6h2v1h-2z"/><path fill="#e9edf5" d="M0 0h2v1h-2zM4 0h2v1h-2zM0 1h2v1h-2zM4 1h2v1h-2zM0 2h2v1h-2zM4 2h2v1h-2zM0 3h2v1h-2zM4 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2zM1 5h4v1h-4zM2 6h2v1h-2zM9 0h4v1h-4zM8 1h2v1h-2zM12 1h2v1h-2zM8 2h2v1h-2zM12 2h2v1h-2zM8 3h6v1h-6zM8 4h2v1h-2zM12 4h2v1h-2zM8 5h2v1h-2zM12 5h2v1h-2zM8 6h2v1h-2zM12 6h2v1h-2zM16 0h2v1h-2zM20 0h2v1h-2zM16 1h2v1h-2zM20 1h2v1h-2zM16 2h2v1h-2zM20 2h2v1h-2zM16 3h2v1h-2zM20 3h2v1h-2zM16 4h2v1h-2zM20 4h2v1h-2zM16 5h2v1h-2zM20 5h2v1h-2zM17 6h4v1h-4zM24 0h2v1h-2zM24 1h2v1h-2zM24 2h2v1h-2zM24 3h2v1h-2zM24 4h2v1h-2zM24 5h2v1h-2zM24 6h5v1h-5zM31 0h6v1h-6zM33 1h2v1h-2zM33 2h2v1h-2zM33 3h2v1h-2zM33 4h2v1h-2zM33 5h2v1h-2zM33 6h2v1h-2z"/></svg>
@@ -89,7 +93,7 @@
         return true;
       }
     </script>
-    <script src="Build/d760690349de60d30351bf3a96b4014c.loader.js" onerror="vaultFresh()"></script>
+    <script src="Build/cd10761a82947c5cd0f720d1272f1d63.loader.js" onerror="vaultFresh()"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
       var load = document.querySelector("#vault-load");
@@ -107,6 +111,66 @@
 
       function say(msg) { note.textContent = msg; load.style.display = "flex"; }
 
+      // How big the screen is and what of it the phone keeps for itself. The canvas takes all of it; the game asks
+      // vaultInsets (left, top, right, bottom, as parts of the canvas) and keeps its buttons clear of those edges.
+      // An iPhone's Home Screen app can report a page too short by the height of the status bar, always or once the
+      // keyboard has been up, and leave that much black at the bottom. Then the page is made as long as the screen, and
+      // the strip counts as an edge: the background runs on into it if the phone draws there, no button ever does.
+      var vaultFit = (function () {
+        var root = document.documentElement, edge = document.querySelector("#vault-edge");
+        var iphone = navigator.standalone === true;
+        var icon = iphone || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+        var Home = 20;                 // what the home bar really needs of the 34 points a phone asks for
+        var longer = false, timers = [];
+        window.vaultInsets = [0, 0, 0, 0];
+
+        function look() {
+          var c = getComputedStyle(edge), w = window.innerWidth, h = window.innerHeight;
+          var m = { w: w, h: h, l: parseFloat(c.paddingLeft) || 0, t: parseFloat(c.paddingTop) || 0,
+            r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, gone: 0 };
+          var small = Math.min(screen.width, screen.height), big = Math.max(screen.width, screen.height);
+          if (iphone && h > w && Math.abs(w - small) < 2 && m.t > 0) m.gone = big - h;
+          else if (iphone && w > h && Math.abs(w - big) < 2) m.gone = small - h;
+          m.big = big;
+          return m;
+        }
+
+        function fit() {
+          if (document.querySelector("#vault-save").style.display == "flex") return;      // the keyboard is up
+          var m = look(), upright = m.h > m.w;
+          if (!upright) longer = false;
+          else if (m.gone > 4 && m.gone <= m.t + 4) longer = true;       // once longer it stays so until the phone is turned
+          var high = longer ? m.big : m.h;
+          root.classList.toggle("strip", longer);
+          root.style.height = document.body.style.height = longer ? high + "px" : "";
+          canvas.style.height = longer ? high + "px" : "";
+          var foot = longer ? Math.max(Home, high - m.h) : icon ? Math.min(Home, m.b) : m.b;
+          window.vaultInsets = [m.l / m.w, m.t / high, m.r / m.w, foot / high];
+          window.scrollTo(0, 0);
+        }
+
+        // Taking the page away and putting it back in one go makes an iPhone measure its screen again.
+        function heal() {
+          if (iphone && look().gone > 4 && document.querySelector("#vault-save").style.display != "flex") {
+            document.body.style.display = "none";
+            void document.body.offsetHeight;
+            document.body.style.display = "";
+          }
+          fit();
+        }
+
+        function soon(what) {
+          timers.forEach(clearTimeout);
+          timers = [60, 350, 900].map(function (ms) { return setTimeout(what, ms); });
+        }
+        window.addEventListener("resize", function () { soon(fit); });
+        window.addEventListener("orientationchange", function () { soon(heal); });
+        window.addEventListener("pageshow", function () { soon(heal); });
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) soon(heal); });
+        fit();
+        return { again: function () { soon(heal); } };
+      })();
+
       // The save box. The game opens it from OPTIONS with this device's save code in it; LOAD hands a code back to the game.
       var saveBox = document.querySelector("#vault-save");
       var codeArea = document.querySelector("#vault-code");
@@ -121,8 +185,9 @@
       };
 
       function closeSaveBox(code) {
-        saveBox.style.display = "none";
         codeArea.blur();
+        saveBox.style.display = "none";
+        vaultFit.again();                // the keyboard may have left the page too short
         if (!window.vaultGame) return;
         if (code) window.vaultGame.SendMessage("GameManager", "ImportSaveCode", code);
         else window.vaultGame.SendMessage("GameManager", "SaveBoxClosed");
@@ -159,13 +224,13 @@
 
       createUnityInstance(canvas, {
         arguments: [],
-        dataUrl: "Build/947d04ab7fd6e130aba1f1d1c82b1787.data.unityweb",
-        frameworkUrl: "Build/16917b6852f73503e71f643340f64b7e.framework.js.unityweb",
-        codeUrl: "Build/60de10bde8217e81cbb32566f8b0dbfa.wasm.unityweb",
+        dataUrl: "Build/9fa571cb9cc9d4d7eca8d89f64c69c07.data.unityweb",
+        frameworkUrl: "Build/6d5ddb8e6501ae34a9ac266ed2adab23.framework.js.unityweb",
+        codeUrl: "Build/f18d38d5a5f6f2113069c13eeec545ff.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "VaultGame",
         productName: "Vault",
-        productVersion: "0.11.2",
+        productVersion: "0.11.3",
         // A phone screen has up to three device pixels a point: two is sharp enough and far lighter to draw.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         showBanner: function (msg, type) { if (type == "error") say(msg); },
